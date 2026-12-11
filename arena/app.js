@@ -111,7 +111,10 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
   }
 
   async function checkServerHealth() {
-    if (!window.location.protocol.startsWith("http")) {
+    const isLocalHost =
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "localhost";
+    if (!window.location.protocol.startsWith("http") || !isLocalHost) {
       serverOnline = false;
       return;
     }
