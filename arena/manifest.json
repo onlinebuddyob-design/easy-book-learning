@@ -1,0 +1,8 @@
+{
+  "name": "Easy Book Learning — ATBS Arena",
+  "short_name": "ATBS Arena",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#15181C",
+  "theme_color": "#15181C"
+}

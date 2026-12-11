@@ -2,29 +2,34 @@
 <html lang="en" data-theme="night">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#15181C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
   <title>Easy Book Learning — ATBS 3rd Ed Complete Mastery Arena</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <button class="btn mobile-menu-btn" id="mobile-menu-btn" title="Chapters & Modes">☰ Chapters</button>
+      <button class="btn mobile-menu-btn" id="mobile-menu-btn" title="Chapters &amp; Settings">☰ Chapters</button>
       <div class="brand-mark">PY</div>
-      <div>
+      <div class="brand-text">
         <h1>Easy Book Learning</h1>
-        <small>Automate the Boring Stuff (3rd Ed) • Complete 25-Chapter Hinglish Arena</small>
+        <small class="hide-mobile">Automate the Boring Stuff (3rd Ed) • Hinglish Arena</small>
       </div>
     </div>
 
     <div class="hud">
-      <span class="pill rank" id="hud-rank">Rank: Starter</span>
+      <span class="pill rank hide-mobile" id="hud-rank">Rank: Starter</span>
       <span class="pill xp" id="hud-xp">0 XP</span>
-      <span class="pill" id="hud-streak">Streak: 1d</span>
-      <span class="pill" id="hud-done">0 / 26 Ready Ch</span>
+      <span class="pill hide-mobile" id="hud-streak">Streak: 1d</span>
+      <span class="pill hide-mobile" id="hud-done">0 / 26 Ready Ch</span>
+      <button class="btn mobile-theme-btn" id="mobile-theme-cycle" title="Switch Eye-Care Theme">Theme</button>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="desktop-controls">
       <button class="btn" id="theme-night" title="Warm Night Slate">Night</button>
       <button class="btn" id="theme-sepia" title="Kindle Sepia Paper">Sepia</button>
       <button class="btn" id="theme-moss" title="Soft Moss Dark">Moss</button>
@@ -36,8 +41,30 @@
     </div>
   </header>
 
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
   <div class="layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <div class="mobile-drawer-head">
+        <strong>Menu &amp; Settings</strong>
+        <button class="btn" id="close-drawer-btn">✕ Close</button>
+      </div>
+
+      <div class="card mobile-settings-card" style="padding:12px; margin-bottom:0;">
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+          <span id="mobile-hud-summary">Streak: 1d • 0/26 Ch</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn" data-mtheme="night">Night</button>
+          <button class="btn" data-mtheme="sepia">Sepia</button>
+          <button class="btn" data-mtheme="moss">Moss</button>
+          <button class="btn" id="m-font-down">A-</button>
+          <button class="btn" id="m-font-up">A+</button>
+          <button class="btn ghost" id="m-export-btn">Save</button>
+          <button class="btn ghost" id="m-import-btn">Load</button>
+        </div>
+      </div>
+
       <div class="card" style="padding:12px; margin-bottom:0;">
         <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
           <span>Full Book Mastery</span>
@@ -62,7 +89,7 @@
         </button>
       </div>
 
-      <div style="max-height:58vh; overflow-y:auto; padding-right:4px;">
+      <div class="chapter-scroll">
         <div class="sidebar-section-title">All Chapters (Ch 0-24 &amp; App A)</div>
         <div id="chapter-nav"></div>
       </div>

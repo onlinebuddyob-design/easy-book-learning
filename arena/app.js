@@ -34,9 +34,18 @@
   let pyodideInstance = null;
   let pyodideLoadingPromise = null;
 
+  function openMobileDrawer() {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("drawer-backdrop");
+    if (sb) sb.classList.add("open");
+    if (bd) bd.classList.add("open");
+  }
+
   function closeMobileDrawer() {
-    const sb = document.querySelector(".sidebar");
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("drawer-backdrop");
     if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
   }
 
   async function ensurePyodide(statusCb) {
@@ -159,10 +168,20 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
   function applyThemeAndFont() {
     document.documentElement.setAttribute("data-theme", state.theme);
     document.documentElement.style.fontSize = `${state.fontSize}px`;
+    const metaColors = { night: "#15181C", sepia: "#F2EBDD", moss: "#151B18" };
+    const metaEl = document.querySelector('meta[name="theme-color"]');
+    if (metaEl) metaEl.setAttribute("content", metaColors[state.theme] || "#15181C");
     ["night", "sepia", "moss"].forEach((t) => {
       const btn = document.getElementById(`theme-${t}`);
       if (btn) btn.classList.toggle("active", state.theme === t);
     });
+    document.querySelectorAll("[data-mtheme]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-mtheme") === state.theme);
+    });
+    const cycleBtn = document.getElementById("mobile-theme-cycle");
+    if (cycleBtn) {
+      cycleBtn.textContent = state.theme === "night" ? "Night" : state.theme === "sepia" ? "Sepia" : "Moss";
+    }
   }
 
   function renderHud() {
@@ -172,6 +191,8 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
     const doneCount = state.completedChapters.length;
     const totalReady = DATA.chapters.length;
     document.getElementById("hud-done").textContent = `${doneCount} / ${totalReady} Ready Ch`;
+    const mSum = document.getElementById("mobile-hud-summary");
+    if (mSum) mSum.textContent = `${getRank(state.xp)} • Streak: ${state.streakDays}d • ${doneCount}/${totalReady} Ch`;
     const pct = Math.round((doneCount / totalReady) * 100);
     document.getElementById("lvl1-pct").textContent = `${pct}%`;
     document.getElementById("lvl1-bar").style.width = `${pct}%`;
@@ -321,6 +342,10 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
           <button class="btn primary" id="go-play-btn">Ab Game Khelo (+XP) →</button>
           <button class="btn" id="go-code-btn">Live Code &amp; Run Try Karo →</button>
         </div>
+        <div class="row-actions" style="justify-content:space-between; border-top:1px solid var(--border); padding-top:14px;">
+          <button class="btn" id="prev-ch-btn" ${ch.id === 0 ? "disabled" : ""}>← Prev Ch</button>
+          <button class="btn" id="next-ch-btn" ${ch.id >= DATA.chapters.length - 1 ? "disabled" : ""}>Next Ch →</button>
+        </div>
       `;
     } else if (state.activeTab === "game") {
       if (quizIndex >= ch.games.length) quizIndex = 0;
@@ -398,6 +423,15 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
         </div>
 
         <div class="game-box">
+          <div class="sym-toolbar" aria-label="Quick Python Symbols">
+            <button type="button" class="sym-btn" data-ins="    ">⇥ Indent</button>
+            <button type="button" class="sym-btn" data-ins=":">:</button>
+            <button type="button" class="sym-btn" data-ins="()">()</button>
+            <button type="button" class="sym-btn" data-ins="''">''</button>
+            <button type="button" class="sym-btn" data-ins=" = ">=</button>
+            <button type="button" class="sym-btn" data-ins="return ">return</button>
+            <button type="button" class="sym-btn" data-ins="print()">print()</button>
+          </div>
           <textarea class="code-editor" id="code-editor" spellcheck="false">${esc(currentCode)}</textarea>
           <div class="row-actions">
             <button class="btn primary" id="run-code-btn">▶ Run Code</button>
@@ -474,6 +508,30 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
         state.activeTab = "code";
         saveState();
         renderMain();
+      };
+    }
+
+    const prevCh = document.getElementById("prev-ch-btn");
+    if (prevCh) {
+      prevCh.onclick = () => {
+        if (ch.id > 0) {
+          state.activeChapterId = ch.id - 1;
+          saveState();
+          renderMain();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+    }
+
+    const nextCh = document.getElementById("next-ch-btn");
+    if (nextCh) {
+      nextCh.onclick = () => {
+        if (ch.id < DATA.chapters.length - 1) {
+          state.activeChapterId = ch.id + 1;
+          saveState();
+          renderMain();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       };
     }
 
@@ -596,6 +654,20 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
           editor.selectionStart = editor.selectionEnd = start + 4;
           state.savedCode[ch.id] = editor.value;
         }
+      });
+
+      main.querySelectorAll("[data-ins]").forEach((symBtn) => {
+        symBtn.onclick = () => {
+          const ins = symBtn.getAttribute("data-ins");
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          editor.value = editor.value.substring(0, start) + ins + editor.value.substring(end);
+          const cursorOffset = ins === "()" || ins === "''" ? 1 : ins === "print()" ? 6 : ins.length;
+          editor.selectionStart = editor.selectionEnd = start + cursorOffset;
+          editor.focus();
+          state.savedCode[ch.id] = editor.value;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        };
       });
 
       async function executeCode(endpoint, payload) {
@@ -985,9 +1057,43 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
   };
 
   document.getElementById("mobile-menu-btn").onclick = () => {
-    const sb = document.querySelector(".sidebar");
-    if (sb) sb.classList.toggle("open");
+    const sb = document.getElementById("sidebar");
+    if (sb && sb.classList.contains("open")) closeMobileDrawer();
+    else openMobileDrawer();
   };
+
+  document.getElementById("close-drawer-btn").onclick = closeMobileDrawer;
+  document.getElementById("drawer-backdrop").onclick = closeMobileDrawer;
+
+  document.getElementById("mobile-theme-cycle").onclick = () => {
+    const order = ["night", "sepia", "moss"];
+    state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+    applyThemeAndFont();
+    saveState();
+  };
+
+  document.querySelectorAll("[data-mtheme]").forEach((b) => {
+    b.onclick = () => {
+      state.theme = b.getAttribute("data-mtheme");
+      applyThemeAndFont();
+      saveState();
+    };
+  });
+
+  document.getElementById("m-font-down").onclick = () => {
+    state.fontSize = Math.max(13, state.fontSize - 1);
+    applyThemeAndFont();
+    saveState();
+  };
+
+  document.getElementById("m-font-up").onclick = () => {
+    state.fontSize = Math.min(21, state.fontSize + 1);
+    applyThemeAndFont();
+    saveState();
+  };
+
+  document.getElementById("m-export-btn").onclick = () => document.getElementById("export-btn").click();
+  document.getElementById("m-import-btn").onclick = () => document.getElementById("import-btn").click();
 
   document.getElementById("btn-weak-mode").onclick = () => {
     state.activeView = "weak";
