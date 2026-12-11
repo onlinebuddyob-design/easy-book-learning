@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Book Learning — ATBS 3rd Ed Complete Mastery Arena</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn mobile-menu-btn" id="mobile-menu-btn" title="Chapters & Modes">☰ Chapters</button>
+      <div class="brand-mark">PY</div>
+      <div>
+        <h1>Easy Book Learning</h1>
+        <small>Automate the Boring Stuff (3rd Ed) • Complete 25-Chapter Hinglish Arena</small>
+      </div>
+    </div>
+
+    <div class="hud">
+      <span class="pill rank" id="hud-rank">Rank: Starter</span>
+      <span class="pill xp" id="hud-xp">0 XP</span>
+      <span class="pill" id="hud-streak">Streak: 1d</span>
+      <span class="pill" id="hud-done">0 / 26 Ready Ch</span>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="theme-night" title="Warm Night Slate">Night</button>
+      <button class="btn" id="theme-sepia" title="Kindle Sepia Paper">Sepia</button>
+      <button class="btn" id="theme-moss" title="Soft Moss Dark">Moss</button>
+      <button class="btn" id="font-down" title="Smaller text">A-</button>
+      <button class="btn" id="font-up" title="Larger text">A+</button>
+      <button class="btn ghost" id="export-btn" title="Save progress file">Save</button>
+      <button class="btn ghost" id="import-btn" title="Load progress file">Load</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" />
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="card" style="padding:12px; margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+          <span>Full Book Mastery</span>
+          <strong id="lvl1-pct">0%</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="lvl1-bar" style="width:0%"></div></div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Arena Modes</div>
+        <button class="nav-item" id="btn-roadmap">
+          <span>Full 25-Ch + App A Map</span>
+          <span class="nav-tag">All</span>
+        </button>
+        <button class="nav-item" id="btn-weak-mode">
+          <span>Weak-Spot Review</span>
+          <span class="nav-tag" id="weak-count">0</span>
+        </button>
+        <button class="nav-item" id="btn-boss-exam">
+          <span>Boss Exams (Lvl 1-4)</span>
+          <span class="nav-tag">Exam</span>
+        </button>
+      </div>
+
+      <div style="max-height:58vh; overflow-y:auto; padding-right:4px;">
+        <div class="sidebar-section-title">All Chapters (Ch 0-24 &amp; App A)</div>
+        <div id="chapter-nav"></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-view"></main>
+  </div>
+
+  <script src="data/atbs_meta.js"></script>
+  <script src="data/level1_ch0_5.js"></script>
+  <script src="data/level2_ch6_11.js"></script>
+  <script src="data/level3_ch12_18.js"></script>
+  <script src="data/level4_ch19_24.js"></script>
+  <script src="data/mission_tests.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
