@@ -154,7 +154,17 @@ _json.dumps({"ok": _ok, "stdout": _buf_out.getvalue().strip(), "stderr": _buf_er
   }
 
   function formatInlineCode(text) {
-    return esc(text).replace(/`([^`]+)`/g, '<span class="inline-code">$1</span>');
+    return esc(text)
+      .split(/(`[^`]+`)/g)
+      .map((part) => {
+        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+          return `<span class="inline-code">${part.slice(1, -1)}</span>`;
+        }
+        return part
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      })
+      .join("");
   }
 
   function getRank(xp) {
